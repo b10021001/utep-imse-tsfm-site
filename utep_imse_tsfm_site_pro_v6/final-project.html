@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UTEP IMSE — Advanced Time‑Series Foundation Models</title>
+  <meta name="description" content="UTEP IMSE Advanced Time‑Series Foundation Models (ATFM) — Fall term course site.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/main.js"></script>
+</head>
+
+<body>
+<header class="site-header" role="banner">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="brand">
+    <a href="index.html" class="brand-link" aria-label="UTEP IMSE Home">
+      <svg class="brand-logo" viewBox="0 0 180 48" aria-hidden="true">
+        <rect x="0" y="0" width="180" height="48" rx="8" fill="#041E42"></rect>
+        <text x="16" y="31" fill="#FF8200" font-family="ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial" font-size="22" font-weight="800">UTEP IMSE</text>
+      </svg>
+    </a>
+    <div class="brand-text">
+      <div class="course-code">IMSE — ATFM (Fall)</div>
+      <div class="course-title">Advanced Time‑Series Foundation Models</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="syllabus.html">Syllabus</a></li>
+      <li><a href="assignments.html">Assignments</a></li>
+      <li><a href="final-project.html">Final Project</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="resources.html">Resources</a></li>
+    </ul>
+  </nav>
+  <div class="header-actions">
+    <button class="btn-contrast" id="toggleTheme" title="Toggle dark/light">Theme</button>
+    <button class="btn-contrast" id="toggleMotion" title="Toggle motion">Reduce Motion</button>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <h1>Final Project — Spec & Rubric (100 pts)</h1>
+  <p class="lead">Build, analyze, and communicate an end‑to‑end time‑series forecasting system. Teams of 2–3 encouraged.</p>
+
+  <section class="card">
+    <h2>Scope & Deliverables</h2>
+    <ul class="check">
+      <li><strong>Proposal (Week 13, 5 pts)</strong> — 2 pages: problem, dataset, baseline plan, risks.</li>
+      <li><strong>Checkpoint (Week 14, 5 pts)</strong> — 5–7 minute demo; preliminary results & ablations.</li>
+      <li><strong>Presentation (Week 15, 10 pts)</strong> — 8–10 minutes + poster; live Q&amp;A.</li>
+      <li><strong>Final report & repo (Sun, 15 pts)</strong> — 8–12 pages, code with README, seeds, env file.</li>
+    </ul>
+    <p>Choose one of the themes:</p>
+    <ol>
+      <li><em>Long‑horizon forecasting</em> with Transformers vs. MoE — latency vs. accuracy trade‑offs.</li>
+      <li><em>Retrieval‑augmented forecasting</em> — K/τ sensitivity, memory design, interpretability.</li>
+      <li><em>Zero‑/few‑shot transfer</em> — compare TimesFM/Chronos‑style zero‑shot vs. small fine‑tunes.</li>
+      <li><em>Applied case study</em> — energy, traffic, finance, healthcare; end‑to‑end pipeline.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Rubric (100 pts)</h2>
+    <table class="rubric">
+      <tbody>
+        <tr><th>Problem framing & impact</th><td>10</td></tr>
+        <tr><th>Related work & positioning</th><td>10</td></tr>
+        <tr><th>Data curation & preprocessing</th><td>15</td></tr>
+        <tr><th>Model design & justification</th><td>20</td></tr>
+        <tr><th>Experiments & ablations</th><td>20</td></tr>
+        <tr><th>Reproducibility (code, seeds, README)</th><td>10</td></tr>
+        <tr><th>Communication (slides/poster)</th><td>10</td></tr>
+        <tr><th>Professional practice & ethics</th><td>5</td></tr>
+      </tbody>
+      <tfoot><tr><th>Total</th><td>100</td></tr></tfoot>
+    </table>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-content">
+    <div>
+      <strong>Instructor:</strong> Dr. Lin Chin‑Yih — Department of Industrial, Manufacturing, and Systems Engineering (IMSE), UTEP
+    </div>
+    <div>Office: Engineering Annex • Office Hours: Tue/Thu 2–4pm (or by appt) • Email: TBD@utep.edu</div>
+    <div class="foot-small">
+      High‑contrast theme. Motion can be reduced via the toggle above; we respect <code>prefers-reduced-motion</code>.
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+

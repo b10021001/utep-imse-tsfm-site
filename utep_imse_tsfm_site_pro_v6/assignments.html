@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UTEP IMSE — Advanced Time‑Series Foundation Models</title>
+  <meta name="description" content="UTEP IMSE Advanced Time‑Series Foundation Models (ATFM) — Fall term course site.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/main.js"></script>
+</head>
+
+<body>
+<header class="site-header" role="banner">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="brand">
+    <a href="index.html" class="brand-link" aria-label="UTEP IMSE Home">
+      <svg class="brand-logo" viewBox="0 0 180 48" aria-hidden="true">
+        <rect x="0" y="0" width="180" height="48" rx="8" fill="#041E42"></rect>
+        <text x="16" y="31" fill="#FF8200" font-family="ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial" font-size="22" font-weight="800">UTEP IMSE</text>
+      </svg>
+    </a>
+    <div class="brand-text">
+      <div class="course-code">IMSE — ATFM (Fall)</div>
+      <div class="course-title">Advanced Time‑Series Foundation Models</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="syllabus.html">Syllabus</a></li>
+      <li><a href="assignments.html">Assignments</a></li>
+      <li><a href="final-project.html">Final Project</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="resources.html">Resources</a></li>
+    </ul>
+  </nav>
+  <div class="header-actions">
+    <button class="btn-contrast" id="toggleTheme" title="Toggle dark/light">Theme</button>
+    <button class="btn-contrast" id="toggleMotion" title="Toggle motion">Reduce Motion</button>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <h1>Assignments (A1–A5)</h1>
+  <p class="lead">All assignments are listed below. Each comes with a Colab‑ready starter cell — click <em>Copy Starter Cell</em>, paste into Colab, and run.</p>
+  
+    <article class="card assignment">
+      <h2>A1 — Data Hygiene & Classical Baselines</h2>
+      <p>Load a public dataset, perform EDA and leakage checks, then fit ARIMA/ETS/Prophet. Report MSE/MAE/MAPE/MASE and residual diagnostics.</p>
+      <button class="btn btn-copy" data-target="a1">Copy Starter Cell</button>
+      <pre id="a1" class="code"><code># A1: EDA + Classical Baselines
+# Colab-ready. No external data downloads required here; swap in your dataset path/loader.
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from datetime import datetime
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+# 1) Toy dataset (replace with UCI/NIxtla/Monash series)
+dates = pd.date_range('2018-01-01', periods=400, freq='D')
+y = 20 + 0.05*np.arange(400) + 3*np.sin(2*np.pi*np.arange(400)/7) + np.random.randn(400)
+df = pd.DataFrame({'y': y}, index=dates)
+
+# 2) Train/val/test split
+train, val, test = df.iloc[:300], df.iloc[300:350], df.iloc[350:]
+def mse(a,b): return np.mean((np.asarray(a)-np.asarray(b))**2)
+
+# 3) Fit simple SARIMAX(1,1,1)(1,1,1,7) — adjust orders after ACF/PACF
+model = SARIMAX(train['y'], order=(1,1,1), seasonal_order=(1,1,1,7), trend='n', enforce_stationarity=False, enforce_invertibility=False)
+res = model.fit(disp=False)
+
+# 4) Forecast
+fh = len(val)+len(test)
+pred = res.get_forecast(steps=fh).predicted_mean
+pred.index = pd.date_range(train.index[-1]+pd.Timedelta(days=1), periods=fh, freq='D')
+
+# 5) Evaluate
+val_pred = pred.iloc[:len(val)]
+test_pred = pred.iloc[len(val):]
+print("Val MSE:", mse(val['y'], val_pred))
+print("Test MSE:", mse(test['y'], test_pred))
+
+# 6) Plot
+plt.figure(figsize=(10,4))
+plt.plot(train.index, train['y'], label='train')
+plt.plot(val.index, val['y'], label='val')
+plt.plot(test.index, test['y'], label='test')
+plt.plot(pred.index, pred, label='forecast')
+plt.legend(); plt.grid(True); plt.show()</code></pre>
+    </article>
+    <article class="card assignment">
+      <h2>A2 — Global Baselines (DLinear / N‑BEATS)</h2>
+      <p>Train at least two global neural baselines on multiple series. Compare rolling-origin backtesting and report aggregated metrics.</p>
+      <button class="btn btn-copy" data-target="a2">Copy Starter Cell</button>
+      <pre id="a2" class="code"><code># A2: Global Baselines (DLinear-like) — minimal sketch
+import numpy as np, torch, torch.nn as nn
+import pandas as pd
+torch.manual_seed(0)
+
+class DLinear(nn.Module):
+    def __init__(self, in_len=96, out_len=24, channels=1):
+        super().__init__()
+        self.proj = nn.Linear(in_len, out_len)
+    def forward(self, x):
+        # x: [B, T, C] -&gt; project each channel independently
+        x = x.transpose(1,2)  # [B, C, T]
+        y = self.proj(x)      # [B, C, H]
+        return y.transpose(1,2)
+
+# Synthetic multi-series (replace with real loader)
+def toy_batch(n=128, in_len=96, out_len=24):
+    X = []
+    Y = []
+    for _ in range(n):
+        t = np.arange(in_len+out_len)
+        series = 0.1*t + 2*np.sin(2*np.pi*t/24) + np.random.randn(in_len+out_len)*0.2
+        X.append(series[:in_len])
+        Y.append(series[in_len:])
+    X = torch.tensor(np.array(X)[:, :, None], dtype=torch.float32)
+    Y = torch.tensor(np.array(Y)[:, :, None], dtype=torch.float32)
+    return X, Y
+
+model = DLinear()
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+loss_fn = nn.MSELoss()
+
+for step in range(400):
+    X, Y = toy_batch()
+    pred = model(X)
+    loss = loss_fn(pred, Y)
+    opt.zero_grad(); loss.backward(); opt.step()
+    if step % 50 == 0:
+        print(step, "train MSE:", loss.item())
+
+# Eval
+X, Y = toy_batch(64)
+with torch.no_grad():
+    mse = ((model(X)-Y)**2).mean().item()
+print("Eval MSE:", mse)</code></pre>
+    </article>
+    <article class="card assignment">
+      <h2>A3 — PatchTST/TCN Mini‑Benchmark</h2>
+      <p>Implement a slim PatchTST (or TCN) and compare horizons H∈{24,48,96}. Include an ablation on patch length or dilation.</p>
+      <button class="btn btn-copy" data-target="a3">Copy Starter Cell</button>
+      <pre id="a3" class="code"><code># A3: Patch-style tokenization sketch for multivariate TS
+import numpy as np, torch, torch.nn as nn
+
+class PatchTSTMini(nn.Module):
+    def __init__(self, in_len=96, patch=16, stride=8, d_model=128, heads=4, out_len=24):
+        super().__init__()
+        self.patch, self.stride = patch, stride
+        self.proj = nn.Linear(patch, d_model)
+        encoder_layer = nn.TransformerEncoderLayer(d_model=d_model, nhead=heads, batch_first=True)
+        self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=2)
+        self.head = nn.Linear(d_model, out_len)
+    def forward(self, x):
+        # x: [B, T, C] -&gt; patch along T per channel, flatten channels into batch
+        B, T, C = x.shape
+        patches = []
+        for start in range(0, T-self.patch+1, self.stride):
+            patches.append(x[:, start:start+self.patch, :]) # [B, P, C]
+        X = torch.stack(patches, dim=2) # [B, P, N, C]
+        B, P, N, C = X.shape
+        X = X.permute(0,3,2,1).reshape(B*C, N, P)  # [B*C, N, P]
+        Z = self.proj(X)                            # [B*C, N, d_model]
+        Z = self.encoder(Z)                         # [B*C, N, d_model]
+        z = Z.mean(dim=1)                           # [B*C, d_model]
+        y = self.head(z).view(B, C, -1).transpose(1,2)  # [B, H, C]
+        return y
+
+# Dummy run
+x = torch.randn(16, 96, 4)
+model = PatchTSTMini()
+y = model(x)
+print("Output shape", y.shape)</code></pre>
+    </article>
+    <article class="card assignment">
+      <h2>A4 — MoE Module & Ablation</h2>
+      <p>Add a sparse MoE feed‑forward block (top‑k routing) inside a Transformer layer and run a small ablation (experts, k, temperature).</p>
+      <button class="btn btn-copy" data-target="a4">Copy Starter Cell</button>
+      <pre id="a4" class="code"><code># A4: Sparse MoE block (top-k) — educational sketch
+import torch, torch.nn as nn, torch.nn.functional as F
+
+class TopKGating(nn.Module):
+    def __init__(self, d_model, n_experts=4, k=2, tau=0.7):
+        super().__init__()
+        self.w = nn.Linear(d_model, n_experts)
+        self.k, self.tau = k, tau
+    def forward(self, h):
+        # h: [B, T, D]
+        logits = self.w(h)/self.tau
+        topk_val, topk_idx = torch.topk(logits, self.k, dim=-1)   # [B,T,k]
+        mask = torch.zeros_like(logits).scatter_(-1, topk_idx, 1.0)
+        weights = F.softmax(topk_val, dim=-1)   # soft weights for selected experts
+        return weights, topk_idx, mask
+
+class MoEBlock(nn.Module):
+    def __init__(self, d_model=128, d_ff=256, n_experts=4, k=2, tau=0.7):
+        super().__init__()
+        self.gate = TopKGating(d_model, n_experts, k, tau)
+        self.experts = nn.ModuleList([nn.Sequential(
+            nn.Linear(d_model, d_ff), nn.GELU(), nn.Linear(d_ff, d_model)
+        ) for _ in range(n_experts)])
+    def forward(self, h):
+        weights, idx, mask = self.gate(h)   # [B,T,k], [B,T,k]
+        B,T,D = h.shape
+        out = torch.zeros_like(h)
+        for i in range(weights.shape[-1]): # over k
+            which = idx[..., i]            # [B,T]
+            w = weights[..., i].unsqueeze(-1)  # [B,T,1]
+            # Gather expert outputs token-wise
+            parts = []
+            for e_id, expert in enumerate(self.experts):
+                sel = (which==e_id).unsqueeze(-1).expand(-1,-1,D)  # [B,T,D]
+                if sel.any():
+                    parts.append(torch.where(sel, expert(h), torch.zeros_like(h)))
+            if parts:
+                partial = torch.stack(parts, dim=0).sum(0)
+                out = out + w*partial
+        return out
+
+# Dummy pass
+x = torch.randn(8, 64, 128)
+moe = MoEBlock()
+y = moe(x)
+print("MoE OK:", y.shape)</code></pre>
+    </article>
+    <article class="card assignment">
+      <h2>A5 — Retrieval Study (Index‑based or Generative Memory)</h2>
+      <p>Build a minimal retrieval path: either (i) index‑based KNN over a repository of windows with fusion; or (ii) a tiny differentiable memory with cross‑attention. Analyze K and lookback L sensitivity.</p>
+      <button class="btn btn-copy" data-target="a5">Copy Starter Cell</button>
+      <pre id="a5" class="code"><code># A5: Retrieval sketch — differentiable memory with cross-attention (tiny)
+import torch, torch.nn as nn, torch.nn.functional as F
+
+class DiffMemory(nn.Module):
+    def __init__(self, slots=64, dim=64):
+        super().__init__()
+        self.M = nn.Parameter(torch.randn(slots, dim)*0.1)
+        self.q_proj = nn.Linear(dim, dim, bias=False)
+        self.k_proj = nn.Linear(dim, dim, bias=False)
+        self.v_proj = nn.Linear(dim, dim, bias=False)
+    def forward(self, q):
+        # q: [B,D] query summarizes the lookback window
+        Q = self.q_proj(q)              # [B,D]
+        K = self.k_proj(self.M)         # [S,D]
+        V = self.v_proj(self.M)         # [S,D]
+        attn = torch.softmax((Q @ K.T)/ (Q.shape[-1]**0.5), dim=-1)  # [B,S]
+        r = attn @ V                    # [B,D]
+        return r, attn
+
+B, D = 16, 64
+lookback_summary = torch.randn(B, D)
+mem = DiffMemory(slots=128, dim=D)
+r, w = mem(lookback_summary)
+print("Retrieval OK:", r.shape, w.shape)</code></pre>
+    </article>
+</main>
+<footer class="site-footer">
+  <div class="footer-content">
+    <div>
+      <strong>Instructor:</strong> Dr. Lin Chin‑Yih — Department of Industrial, Manufacturing, and Systems Engineering (IMSE), UTEP
+    </div>
+    <div>Office: Engineering Annex • Office Hours: Tue/Thu 2–4pm (or by appt) • Email: TBD@utep.edu</div>
+    <div class="foot-small">
+      High‑contrast theme. Motion can be reduced via the toggle above; we respect <code>prefers-reduced-motion</code>.
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+

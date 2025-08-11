@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UTEP IMSE — Advanced Time‑Series Foundation Models</title>
+  <meta name="description" content="UTEP IMSE Advanced Time‑Series Foundation Models (ATFM) — Fall term course site.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/main.js"></script>
+</head>
+
+<body>
+<header class="site-header" role="banner">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="brand">
+    <a href="index.html" class="brand-link" aria-label="UTEP IMSE Home">
+      <svg class="brand-logo" viewBox="0 0 180 48" aria-hidden="true">
+        <rect x="0" y="0" width="180" height="48" rx="8" fill="#041E42"></rect>
+        <text x="16" y="31" fill="#FF8200" font-family="ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial" font-size="22" font-weight="800">UTEP IMSE</text>
+      </svg>
+    </a>
+    <div class="brand-text">
+      <div class="course-code">IMSE — ATFM (Fall)</div>
+      <div class="course-title">Advanced Time‑Series Foundation Models</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="syllabus.html">Syllabus</a></li>
+      <li><a href="assignments.html">Assignments</a></li>
+      <li><a href="final-project.html">Final Project</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="resources.html">Resources</a></li>
+    </ul>
+  </nav>
+  <div class="header-actions">
+    <button class="btn-contrast" id="toggleTheme" title="Toggle dark/light">Theme</button>
+    <button class="btn-contrast" id="toggleMotion" title="Toggle motion">Reduce Motion</button>
+  </div>
+</header>
+
+<main id="main" class="container home">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Advanced Time‑Series Foundation Models</h1>
+      <p class="lead">
+        From classical ARIMA to Transformers, and all the way to modern <strong>Mixture‑of‑Experts</strong> and
+        <strong>Retrieval‑Augmented Forecasting</strong>. Learn how to build, evaluate, and deploy time‑series large models.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="syllabus.html">View full syllabus</a>
+        <a class="btn btn-outline" href="demos.html">Try the interactive demos</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg viewBox="0 0 560 240" class="hero-svg" role="img" aria-label="Stylized line chart">
+        <rect x="0" y="0" width="560" height="240" rx="12" fill="#0F1B40"></rect>
+        <polyline points="10,180 60,160 110,168 160,120 210,90 260,110 310,70 360,90 410,75 460,105 510,88"
+                  fill="none" stroke="#FF8200" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="10,200 60,190 110,185 160,165 210,155 260,150 310,140 360,138 410,130 460,128 510,120"
+                  fill="none" stroke="#93F" stroke-width="4" stroke-dasharray="6 8" stroke-linecap="round"/>
+        <text x="24" y="32" fill="#fff" font-weight="700">UTEP • IMSE</text>
+        <text x="24" y="58" fill="#C7D2FE" font-size="12">Forecast horizon</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div>
+      <h2>What you’ll learn</h2>
+      <ul class="check">
+        <li>Core time‑series concepts: stationarity, seasonality, cross‑correlation, evaluation metrics.</li>
+        <li>Modern deep models: TCNs, Transformers (Informer, Autoformer, FEDformer, PatchTST).</li>
+        <li>Foundation‑model thinking: zero‑/few‑shot forecasting, normalization, and transfer.</li>
+        <li>Sparse Mixture‑of‑Experts (MoE): routing, load‑balancing, top‑k, temperature.</li>
+        <li>Retrieval‑Augmented Forecasting: indexing, thresholds, fusion, and differentiable memory.</li>
+        <li>Reproducible research: ablations, error analysis, reporting, and ethics.</li>
+      </ul>
+    </div>
+    <aside class="card card-accent">
+      <h3>Course quick facts</h3>
+      <ul class="bullets">
+        <li>Level: advanced undergraduate (Fall)</li>
+        <li>Modality: lecture + lab (weekly)</li>
+        <li>Programming: Python, PyTorch</li>
+        <li>Assessments: 5 assignments, 2 quizzes, midterm, final project</li>
+      </ul>
+      <a class="btn btn-small btn-ghost" href="final-project.html">See final project & rubric</a>
+    </aside>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-content">
+    <div>
+      <strong>Instructor:</strong> Dr. Lin Chin‑Yih — Department of Industrial, Manufacturing, and Systems Engineering (IMSE), UTEP
+    </div>
+    <div>Office: Engineering Annex • Office Hours: Tue/Thu 2–4pm (or by appt) • Email: TBD@utep.edu</div>
+    <div class="foot-small">
+      High‑contrast theme. Motion can be reduced via the toggle above; we respect <code>prefers-reduced-motion</code>.
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+
